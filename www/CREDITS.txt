@@ -1,0 +1,19 @@
+Vorfahrt driving trainer - third-party assets and code
+
+three.js r128 (MIT licence, (c) 2010-2021 three.js authors)
+  - three.min.js loaded from cdnjs
+  - lib/fx.js bundles these unmodified r128 example files: CopyShader, EffectComposer,
+    ShaderPass, MaskPass, RenderPass, LuminosityHighPassShader, UnrealBloomPass, SMAAShader,
+    SMAAPass, SimplexNoise, SSAOShader, SSAOPass, GammaCorrectionShader, RGBELoader, Sky.
+
+assets/env.js - sky lighting (Radiance HDR, base64) (image-based lighting)
+  Poly Haven HDRI, CC0 1.0 (public domain), via the @pmndrs/assets npm package (CC0-1.0, "park").
+  Converted from EXR to Radiance HDR, sun peak clamped.
+
+Everything else (cars, trucks, buildings, trees, signs, textures, road layout, rules text)
+is original procedural code and canvas drawing written for this project.
+
+App build additions:
+  lib/three.min.js - three.js r128 (MIT licence), bundled for offline use.
+  fonts/ - Barlow and Barlow Semi Condensed by The Barlow Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt), via @fontsource.
+  App shell - Capacitor (MIT licence).

@@ -1,0 +1,18 @@
+{
+  "name": "vorfahrt-driving-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vorfahrt: learn German road rules by driving. Android app shell (Capacitor) around the web game in www/.",
+  "scripts": {
+    "android:prepare": "cap add android || true && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/status-bar": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.2.0"
+  }
+}
