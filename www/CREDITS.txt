@@ -15,5 +15,5 @@ is original procedural code and canvas drawing written for this project.
 
 App build additions:
   lib/three.min.js - three.js r128 (MIT licence), bundled for offline use.
-  fonts/ - Barlow and Barlow Semi Condensed by The Barlow Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt), via @fontsource.
+  fonts/ - Barlow and Barlow Semi Condensed by The Barlow Project Authors, and Inter by The Inter Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt), via @fontsource.
   App shell - Capacitor (MIT licence).
