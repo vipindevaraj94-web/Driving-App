@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Vorfahrt driving trainer</title>
+<script>
+// Android app: keep the bundled page covered until update.js has checked for a
+// newer live version, so the older bundled style never flashes before the switch.
+(function(){var h=location.hostname==='localhost',w=window.Capacitor||/; wv\)/.test(navigator.userAgent);
+if(!h||!w)return;var d=document.documentElement;d.classList.add('vf-boot');
+window.vfBootDone=function(){if(!window.vfLeaving)d.classList.remove('vf-boot')};setTimeout(window.vfBootDone,6000)})();
+</script>
+<style>
+html.vf-boot{background:#0e306e}
+html.vf-boot body{visibility:hidden;background:#0e306e}
+html.vf-boot body::before{content:"";visibility:visible;position:fixed;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border:4px solid rgba(255,255,255,.25);border-top-color:#ffcd00;border-radius:50%;animation:vfspin .8s linear infinite;z-index:99999}
+@keyframes vfspin{to{transform:rotate(360deg)}}
+</style>
 <meta name="claude:search" content="A browser driving simulator for learning German road rules (StVO). You drive a learner car in 3D (chase or driver camera, with a top-down map) through junction scenarios such as right before left, stop signs, priority roads, traffic lights, zebra crossings, cyclists, the green arrow and roundabouts, and get a driving-test style debrief of every fault. Includes a theory trainer with practice questions by topic, picture and junction questions, flashcards, mock theory exams and learning games, plus a road sign quiz and a rulebook. Similar to a Fahrschule theory and practice trainer.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
