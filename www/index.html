@@ -266,7 +266,8 @@ body.touch .box{max-height:calc(100dvh - 32px)}
 .hm-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hm-st div{font-size:12.5px;color:var(--mut);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:500}.hm-st b{display:block;font:750 22px/1.1 var(--font);letter-spacing:-.03em;color:var(--ink);margin-bottom:2px;font-variant-numeric:tabular-nums}
 .hm-c .btns{margin-top:0}.hm-c .btns .go{flex:1 1 100%;min-height:48px;font-size:16px}.hm-c .btns button:not(.go){flex:1}
 .hm-sec{font-size:13px;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
-.hm-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hm-more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.hm-more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hm-more button{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;min-height:72px;border-radius:16px;border-color:var(--line);box-shadow:var(--sh)}
 .hm-more button .tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--card2);color:var(--blue);flex:none;border:1px solid var(--line)}
 .hm-more button span:last-child{display:grid}.hm-more small{font-weight:500;color:var(--mut);font-size:12.5px}
@@ -293,6 +294,9 @@ body.touch .box{max-height:calc(100dvh - 32px)}
 <symbol id="i-road" viewBox="0 0 24 24"><path d="M7 3 3 21M17 3l4 18M12 4v3M12 11v3M12 18v3"/></symbol>
 <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
 <symbol id="i-game" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
 </defs></svg>
 <header class="top">
@@ -351,6 +355,8 @@ body.touch .box{max-height:calc(100dvh - 32px)}
 
 <section id="v-theory" class="view" hidden><div id="th"></div></section>
 
+<section id="v-plan" class="view" hidden><div id="pl"></div></section>
+
 <section id="v-rules" class="view" hidden>
   <div class="phd"><div class="eyebrow">StVO</div><h2>Rulebook</h2><p class="lead">The rules behind every scenario, plus the basics every learner in Germany is tested on. Paragraphs refer to the Straßenverkehrs-Ordnung (StVO) unless marked StVG.</p></div>
   <div class="rules" id="rulelist"></div>
@@ -369,6 +375,7 @@ const toPx=k=>k/3.6*PX,toK=v=>v/PX*3.6;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem('vft-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('vft-'+k,JSON.stringify(v))}catch(e){}}};
+const VFE=window.VFE=window.VFE||{_:{},on(e,f){(this._[e]=this._[e]||[]).push(f)},emit(e,d){for(const f of this._[e]||[])try{f(d)}catch(err){console.error(err)}}};
 
 /* ---------- sign renderer ---------- */
 const RED='#c8102e',BLUE='#1f57b5',YEL='#f9c80e',K='#111';
@@ -577,7 +584,7 @@ const SC=[
   lesson:['In an emergency, brake as hard as you can at once and keep the brake fully pressed until the car stands still.','At 30 km/h you need about 13 m to stop: around 8 m while you react and 5 m of braking. At 50 km/h it is about 28 m.','Look ahead at parked cars and gaps: children can run out without looking.'],ref:'§3 StVO, FeV Anlage 7',
   signs:[{id:'274.1',at:[486,760]}],hud:['274.1'],
   peds:[{pts:[[472,300],[330,300]],speed:2.4,small:1,start:{front:360},color:'#e74c3c',code:'ebrake'}],
-  hook(){const P=S.P,n=S.npcs[0];if(n.started&&S.ebT==null){S.ebT=S.t;if(toK(P.v)<24)fault('ebSlow')}if(S.ebT!=null&&S.ebB==null&&Kb.brake){S.ebB=S.t;if(S.ebB-S.ebT>1.05)fault('ebReact')}}}
+  hook(){const P=S.P,n=S.npcs[0];if(n.started&&S.ebT==null){S.ebT=S.t;VFE.emit('cue',{k:'ebrake'});if(toK(P.v)<24)fault('ebSlow')}if(S.ebT!=null&&S.ebB==null&&Kb.brake){S.ebB=S.t;if(S.ebB-S.ebT>1.05)fault('ebReact')}}}
 ];
 SC.forEach(s=>{s.layout=s.layout||'cross';s.sStop=s.layout==='round'?300:s.layout==='straight'?498:SSTOP});
 
@@ -638,7 +645,7 @@ function threat(n){if(!n.started||n.done||!n.conf)return false;const c=n.conf;
   if(n.s-n.L/2>c.bOut)return false;const fr=n.s+n.L/2;
   if(n.lightDir&&S.light&&lightState(n.lightDir)!=='g'&&fr<=n.stopS+2)return false;
   const d=c.bIn-fr;if(d<=0)return true;return d/Math.max(n.v,n.vmax*.5)<3}
-function fault(code,why){if(S.flag[code])return;(S.log=S.log||[]).push(code+':'+(why||'')+'@'+S.t.toFixed(1));S.flag[code]=1;S.faults.push(code);S.flash={code,t:2.6};const tt=$('#toast');tt.textContent=F[code][1];tt.className='toast s'+F[code][0];tt.hidden=false;
+function fault(code,why){if(S.flag[code])return;(S.log=S.log||[]).push(code+':'+(why||'')+'@'+S.t.toFixed(1));S.flag[code]=1;S.faults.push(code);VFE.emit('fault',{code,sev:F[code][0],exam:!!EX});S.flash={code,t:2.6};const tt=$('#toast');tt.textContent=F[code][1];tt.className='toast s'+F[code][0];tt.hidden=false;
   const f=F[code],li=document.createElement('li');li.className='s'+f[0];li.textContent=f[1];const fd=$('#feed');fd.querySelector('.none')?.remove();fd.append(li)}
 
 /* ---------- simulation ---------- */
@@ -762,15 +769,15 @@ let lastHud='';
 function hud(){if(S.park){parkHud();return}navUpd();const P=S.P,k=Math.round(toK(P.v)),sp=$('#spd');const key=k+'|'+P.ind+'|'+(S.t-P.look<.9)+'|'+(S.light?S.light.i:'');if(key===lastHud)return;lastHud=key;
   sp.textContent=k;sp.classList.toggle('over',k>S.sc.limit+3);$('#bl').classList.toggle('on',P.ind<0);$('#br').classList.toggle('on',P.ind>0);$('#lk').classList.toggle('on',S.t-P.look<.9);
   const lp=$('#lamp');if(lp){const st=lightState('ns'),i=lp.children;i[0].className=st==='r'||st==='ry'?'r':'';i[1].className=st==='y'||st==='ry'?'y':'';i[2].className=st==='g'?'g':''}}
-function showBrief(){const sc=S.sc;ov.hidden=false;
+function showBrief(){const sc=S.sc;ov.hidden=false;VFE.emit('brief',{kind:S.road?'road':S.park?'park':'junction',id:sc.id,sc,exam:!!EX});
   box.innerHTML=`<h2>${esc(sc.title)}</h2><p class="de">${esc(sc.de)}</p><p>${esc(sc.sit)}</p><div class="task">Task: ${esc(sc.task)}</div>
   ${S.park?'<p class="keys">You steer yourself here. Hold <kbd>↑</kbd> for gas and <kbd>↓</kbd> to brake. Hold <kbd>←</kbd>/<kbd>→</kbd> (or <kbd>A</kbd>/<kbd>D</kbd>) to turn the steering wheel; it stays where you leave it. Press <kbd>C</kbd> to switch between forward (D) and reverse (R) when stopped. <kbd>Q</kbd>/<kbd>E</kbd> set the indicator and <kbd>Shift</kbd> looks all around. The yellow box shows where to finish. <kbd>V</kbd> changes the camera; the top view is easiest at first.</p>':''}<p class="keys" ${S.park?'hidden':''}>Hold <kbd>↑</kbd> to drive, <kbd>↓</kbd> to brake. Tap <kbd>←</kbd>/<kbd>→</kbd> to set the indicator and <kbd>Shift</kbd> for a shoulder check before turning. The car follows the dotted route; your job is speed, signals and right of way. In the 3D views, hold <kbd>Z</kbd>/<kbd>X</kbd> to glance left/right, and <kbd>V</kbd> changes the camera. The map in the corner shows the whole junction.</p>
   ${EX?`<p class="de">Driving test · stage ${EX.k+1} of ${EX.st.length}</p>`:''}${S.road?'<p class="keys">Change lanes with <kbd>A</kbd> / <kbd>D</kbd> (or the lane buttons). Indicate first and do a shoulder check.</p>':''}
   <details><summary>Rule refresher</summary><ul>${sc.lesson.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details>
   <div class="btns"><button class="go" id="bgo">Start driving (Enter)</button></div>`;
   $('#bgo').onclick=start;setTimeout(()=>$('#bgo')?.focus({preventScroll:true}),30)}
-function start(){if(state!=='brief')return;ov.hidden=true;state='run';cv.focus?.()}
-function finish(){if(EX){examStage();return}state='done';const sev=S.faults.filter(c=>F[c][0]===2).length,min=S.faults.length-sev,pass=!sev,stars=pass?(min===0?3:min===1?2:1):0;
+function start(){if(state!=='brief')return;ov.hidden=true;state='run';VFE.emit('start',{kind:S.road?'road':S.park?'park':'junction',id:S.sc.id,sc:S.sc,exam:!!EX});cv.focus?.()}
+function finish(){if(EX){examStage();return}state='done';const sev=S.faults.filter(c=>F[c][0]===2).length,min=S.faults.length-sev,pass=!sev,stars=pass?(min===0?3:min===1?2:1):0;VFE.emit('end',{id:S.sc.id,pass,stars,faults:S.faults.slice()});
   const sc=S.sc,prev=best[sc.id];if(prev==null||stars>prev){best[sc.id]=stars;ls.set('best',best)}renderList();
   ov.hidden=false;const nx=S.park?S.pi<PK.length-1:!S.road&&cur<SC.length-1;
   box.innerHTML=`<p class="res ${pass?'pass':'fail'}">${pass?'Passed':'Failed'}</p>${pass?`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`:'<p class="de">A serious fault ends the driving test.</p>'}
@@ -786,7 +793,7 @@ function startExam(){const pool=[0,1,2,3,4,5,6,7,8,10,11,12].sort(()=>Math.rando
 function loadStage(){const i=EX.st[EX.k];i<0?loadRoad():i>=100?loadPark(i-100):load(i)}
 function examStage(){state='done';const sc=S.sc;for(const c of S.faults)EX.log.push([EX.k,sc.title,c]);const ser=EX.log.some(l=>F[l[2]][0]===2),minor=EX.log.filter(l=>F[l[2]][0]===1).length,last=EX.k>=EX.st.length-1;ov.hidden=false;
   const li=arr=>arr.length?`<ul class="fl">${arr.map(([k,t,c])=>{const f=F[c];return`<li class="s${f[0]}"><b>${esc(f[1])}${f[0]===2?' (serious)':''}</b>${esc(f[2])} <small>${esc(t)} · ${esc(f[3])}</small></li>`}).join('')}</ul>`:'<p>No faults in this stage.</p>';
-  if(ser||last||minor>=5){const pass=!ser&&minor<5;best.exam=Math.max(best.exam??0,pass?1:0);ls.set('best',best);
+  if(ser||last||minor>=5){const pass=!ser&&minor<5;best.exam=Math.max(best.exam??0,pass?1:0);ls.set('best',best);VFE.emit('exam',{pass,serious:ser,minor});
     box.innerHTML=`<p class="res ${pass?'pass':'fail'}">${pass?'Bestanden':'Nicht bestanden'}</p><p class="de">${pass?'You passed the driving test.':ser?'The examiner ended the test after a serious fault.':'Too many small faults added up.'}</p>${li(EX.log)}<p class="keys">In this game, one serious fault or five minor faults fail the test, similar to how faults add up in a real practical test.</p><div class="btns"><button class="go" id="xre">Take the test again</button><button id="xq">Back to practice</button></div>`;
     EX=null;renderList();$('#xre').onclick=startExam;$('#xq').onclick=()=>load(0);setTimeout(()=>$('#xre')?.focus({preventScroll:true}),30);return}
   box.innerHTML=`<h2>Stage ${EX.k+1} of ${EX.st.length} done</h2><p class="de">${esc(sc.title)}</p>${li(EX.log.filter(l=>l[0]===EX.k))}<p class="keys">Minor faults so far: ${minor}. One serious fault or five minor faults fail the test.</p><div class="btns"><button class="go" id="xnx">Next stage (Enter)</button></div>`;
@@ -1003,8 +1010,8 @@ function render3D(dt){const{cam,renderer,sun}=R3,P=S.P,p=at(P.path,P.s),cx=p.x/P
   draw3D()}
 const NAV={straight:'M37 66V22M24 34l13-13 13 13',right:'M30 68V40q0-12 12-12h14M48 18l11 10-11 10',left:'M44 68V40q0-12-12-12H18M26 18 15 28l11 10',round:'M37 70V52A12 12 0 0 0 37 28V10M27 20 37 9l10 11'};
 let navKey='';
-function navUpd(){if(S.road){const el=$('#nav'),on=mode!=='top'&&state==='run'&&S.P.s>4250&&S.P.s<5560,k=on?'exit':'';if(k!==navKey){navKey=k;el.hidden=!on;if(on)el.innerHTML=`<span>Exit 23</span><svg viewBox="0 0 74 74" aria-hidden="true"><path d="${NAV.right}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`}return}const el=$('#nav'),P=S.P,show=mode!=='top'&&state==='run'&&!(P.path.t1!=null&&P.s>P.path.t1)&&!(S.sc.turn==='straight'&&pf()>S.sc.sStop+40);
-  const k=show?S.sc.turn:'';if(k===navKey)return;navKey=k;el.hidden=!show;if(!show)return;
+function navUpd(){if(S.road){const el=$('#nav'),on=mode!=='top'&&state==='run'&&S.P.s>4250&&S.P.s<5560,k=on?'exit':'';if(k!==navKey){navKey=k;el.hidden=!on;if(on)VFE.emit('nav',{turn:'exit'});if(on)el.innerHTML=`<span>Exit 23</span><svg viewBox="0 0 74 74" aria-hidden="true"><path d="${NAV.right}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`}return}const el=$('#nav'),P=S.P,show=mode!=='top'&&state==='run'&&!(P.path.t1!=null&&P.s>P.path.t1)&&!(S.sc.turn==='straight'&&pf()>S.sc.sStop+40);
+  const k=show?S.sc.turn:'';if(k===navKey)return;navKey=k;el.hidden=!show;if(!show)return;VFE.emit('nav',{turn:k,sc:S.sc});
   el.innerHTML=`<span>${S.sc.turn==='round'?'2nd exit':S.sc.turn==='straight'?'Straight on':'Turn '+S.sc.turn}</span><svg viewBox="0 0 74 74" aria-hidden="true"><path d="${NAV[S.sc.turn]}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 function setView(m){mode=R3&&['chase','driver'].includes(m)?m:'top';ls.set('view',mode);$('#stage').classList.toggle('fp',mode!=='top');document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));navKey='?';if(R3)R3.snap=true}
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setView(b.dataset.m));
@@ -1077,7 +1084,7 @@ function roadStep(dt){S.t+=dt;const P=S.P,sc=S.sc;roadSpawns();
   if(S.endIn&&S.t>=S.endIn)finish();
   if(S.flash){S.flash.t-=dt;if(S.flash.t<=0){S.flash=null;$('#toast').hidden=true}}
   roadHud()}
-function roadHud(force){const P=S.P;let k=-1;for(let i=0;i<TASKS.length;i++)if(P.s>=TASKS[i][0])k=i;const lim=S.sc.limit,zone=P.s<560?'town':P.s<2150?'land':'ab',key=k+'|'+lim+'|'+zone;if(!force&&key===S.hk)return;S.hk=key;
+function roadHud(force){const P=S.P;let k=-1;for(let i=0;i<TASKS.length;i++)if(P.s>=TASKS[i][0])k=i;const lim=S.sc.limit,zone=P.s<560?'town':P.s<2150?'land':'ab',key=k+'|'+lim+'|'+zone;if(!force&&key===S.hk)return;if(S.hk&&+S.hk.split('|')[0]!==k&&k>=0)VFE.emit('task',{k,text:TASKS[k][1]});else if(S.hk&&S.hk.split('|')[1]!==String(lim))VFE.emit('limit',{lim});S.hk=key;
   $('#task').textContent=TASKS[Math.max(0,k)][1];S.sc.task=TASKS[Math.max(0,k)][1];paintSign($('#lim'),lim<1e9?'274-'+lim:'380-130');
   const ids=zone==='town'?[]:zone==='land'?['311']:['330.1'];const hs=$('#hsigns');hs.innerHTML=ids.map(id=>`<canvas data-id="${id}"></canvas>`).join('')+`<span class="keys">${zone==='ab'?'Autobahn: no general limit, advisory 130 km/h':zone==='land'?'Outside town: 100 km/h':'In town: 50 km/h'}</span>`;hs.querySelectorAll('canvas').forEach(c=>paintSign(c,c.dataset.id))}
 /* 2D map for the long drive */
@@ -1304,8 +1311,8 @@ if(TOUCH){document.body.classList.add('touch');
   $('#psl').textContent='◀ Steer';$('#psr').textContent='Steer ▶';const pl=$('#pausel');pl.textContent='Paused · tap to continue';pl.style.cursor='pointer';pl.onclick=()=>{if(state==='pause')state='run'};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run'){state='pause';Kb.gas=Kb.brake=Kb.sl=Kb.sr=0}})}
 /* ---------- loop ---------- */
-let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(view()==='drive'&&S){if(state==='run')(S.park?parkStep(dt):S.road?roadStep(dt):step(dt));S.park?parkDraw2D():S.road?roadDraw2D():draw();hud();$('#pausel').hidden=state!=='pause';if(mode!=='top'&&R3)(S.park?parkRender3D(dt):S.road?roadRender3D(dt):render3D(dt))}requestAnimationFrame(frame)}
+let last=performance.now(),drvAcc=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(view()==='drive'&&S){if(state==='run'&&!document.hidden){drvAcc+=dt;if(drvAcc>=3){VFE.emit('drive',drvAcc);drvAcc=0}}if(state==='run')(S.park?parkStep(dt):S.road?roadStep(dt):step(dt));S.park?parkDraw2D():S.road?roadDraw2D():draw();hud();$('#pausel').hidden=state!=='pause';if(mode!=='top'&&R3)(S.park?parkRender3D(dt):S.road?roadRender3D(dt):render3D(dt))}requestAnimationFrame(frame)}
 
 /* ---------- sign trainer ---------- */
 let mast=ls.get('mast',{}),q=null,filt='all';
@@ -1350,9 +1357,10 @@ function orient(){const SO=window.Capacitor?.Plugins?.ScreenOrientation;if(!SO)r
 /* ---------- landing page ---------- */
 function renderHome(){const T=window.VFTheory?.stats?.()||{rd:0,m:0,n:0,due:0,mocks:0};
   const all=[...SC.map(s=>s.id),...PK.map(s=>s.id),'long'],done=all.filter(id=>best[id]>0).length;
-  const R=2*Math.PI*44,pct=Math.round(((T.rd||0)+done/all.length*100)/2);
+  const PR=window.VFPlan?.readiness?.(),R=2*Math.PI*44,pct=PR?PR.all:Math.round(((T.rd||0)+done/all.length*100)/2);
   $('#hm').innerHTML=`<div class="hm-hero"><div><div class="eyebrow">Führerschein Klasse B</div><h2>Your German driving licence trainer</h2><p>Learn the theory for the Theorieprüfung, then practise the rules by driving through real German traffic situations.</p></div>
-   <div class="hm-ring" role="img" aria-label="Overall progress ${pct}%"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${R}" stroke-dashoffset="${R*(1-pct/100)}"/></svg><div><b>${pct}%</b>overall</div></div></div>
+   <div class="hm-ring" role="img" aria-label="Overall progress ${pct}%"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${R}" stroke-dashoffset="${R*(1-pct/100)}"/></svg><div><b>${pct}%</b>${PR?'ready':'overall'}</div></div></div>
+  ${window.VFPlan?.homeCard?.()||''}
   <div class="hm-two">
    <div class="hm-c" data-h="theory"><div class="hd"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span><div><h3>Theory</h3><div class="de">Theorieprüfung · 30 questions</div></div></div>
     <div class="pic"><canvas data-s="205" width="168" height="168"></canvas><canvas data-s="306" width="168" height="168"></canvas><canvas data-s="274-30" width="168" height="168"></canvas></div>
@@ -1366,19 +1374,20 @@ function renderHome(){const T=window.VFTheory?.stats?.()||{rd:0,m:0,n:0,due:0,mo
     <div class="btns"><button class="go" data-h="drive">Start driving</button><button data-h="long">Long drive</button><button data-h="exam">Driving test</button></div></div>
   </div>
   <h2 class="hm-sec">More practice</h2>
-  <div class="hm-more"><button data-h="signs"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-sign"/></svg></span><span><b>Sign trainer</b><small>All the signs you need</small></span></button><button data-h="rules"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-rules"/></svg></span><span><b>Rulebook</b><small>StVO rules explained</small></span></button><button data-h="wgo"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg></span><span><b>Who goes first?</b><small>Right-of-way game</small></span></button></div>
+  <div class="hm-more"><button data-h="signs"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-sign"/></svg></span><span><b>Sign trainer</b><small>All the signs you need</small></span></button><button data-h="rules"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-rules"/></svg></span><span><b>Rulebook</b><small>StVO rules explained</small></span></button><button data-h="wgo"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-game"/></svg></span><span><b>Who goes first?</b><small>Right-of-way game</small></span></button><button data-h="hazard"><span class="tile"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><span><b>Hazard clips</b><small>Gefahrenwahrnehmung</small></span></button></div>
   <h2 class="hm-sec">Your path to the licence</h2>
   <div class="hm-path"><div><b>Theory lessons</b>Fahrschule classes or online, plus this trainer</div><div><b>Theory test</b>30 questions, max 10 error points</div><div><b>Driving lessons</b>Including the special drives (Sonderfahrten)</div><div><b>Practical test</b>About 55 minutes with an examiner</div></div>`;
   $('#hm').querySelectorAll('canvas[data-s]').forEach(c=>paintSign(c,c.dataset.s));
   const sc=$('#hm canvas[data-scene]');if(sc&&window.VFTheory?._?.paint)window.VFTheory._.paint(sc,'scene:{"v":[["A","S","l","you"],["B","N","s"],["C","E","r"]],"sg":{"S":"205","N":"205","E":"306","W":"306"}}')}
 $('#hm').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;
   if(['theory','signs','rules','drive'].includes(h)){location.hash=h;return}
-  if(['mock','flash','wgo'].includes(h)){location.hash='theory';setTimeout(()=>window.VFTheory?.open(h));return}
+  if(['mock','flash','wgo','hazard'].includes(h)){location.hash='theory';setTimeout(()=>window.VFTheory?.open(h));return}
+  if(h==='plan'){location.hash='plan';return}
   if(h==='long'||h==='exam'){location.hash='drive';setTimeout(()=>document.querySelector(`#scen button[data-x="${h}"]`)?.click())}});
 
 /* ---------- views ---------- */
-function route(){const v=['home','drive','theory','signs','rules'].includes(view())?view():'home';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.body.dataset.view=v;document.querySelectorAll('.tabs button,#bnav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v!=='drive'){scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
-  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='theory')window.VFTheory?.show();if(v==='home')setTimeout(renderHome);orient();if(v==='drive'&&S)hudStatic()}
+function route(){const v=['home','drive','theory','signs','rules','plan'].includes(view())?view():'home';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.body.dataset.view=v;document.querySelectorAll('.tabs button,#bnav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v!=='drive'){scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}
+  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='theory')window.VFTheory?.show();if(v==='home')setTimeout(renderHome);if(v==='plan')window.VFPlan?.show();if(v!=='drive')VFE.emit('leave',v);orient();if(v==='drive'&&S)hudStatic()}
 document.querySelectorAll('.tabs button,#bnav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 addEventListener('hashchange',route);
 const lg=$('#logo').getContext('2d');sign(lg,'306',40,40,76);
@@ -1390,6 +1399,9 @@ window.VFT={sign,SIGNS,SG,esc,ls,home:renderHome};window.__pk={pkc:pkCorners,ov:
 }
 </script>
 <script src="theory-data.js"></script>
+<script src="hazard.js"></script>
 <script src="theory.js"></script>
+<script src="plan.js"></script>
+<script src="coach.js"></script>
 </body>
 </html>
