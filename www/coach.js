@@ -38,7 +38,7 @@ const PARK={'pk-par':['Bitte parken Sie rückwärts in die Parklücke am Fahrbah
   'pk-bayf':['Bitte parken Sie vorwärts in die Parklücke ein.','Please drive forwards into the parking bay.'],
   'pk-turn':['Bitte wenden Sie das Fahrzeug durch Vor- und Zurückfahren.','Please turn the car around using forward and reverse.'],
   'pk-corner':['Bitte fahren Sie rückwärts um die Ecke.','Please reverse around the corner.']};
-const FAULT={yield:['Vorfahrt beachten!','Give way!'],rvl:['Rechts vor links!','Right before left!'],oncoming:['Gegenverkehr hat Vorrang!','Oncoming traffic goes first!'],
+const FAULT={overtakeOnc:['Gegenverkehr! Abbrechen!','Oncoming traffic! Pull back in!'],solidLine:['Durchgezogene Linie! Nicht überfahren!','Solid line! Do not cross it!'],rightSide:['Rechts fahren!','Keep right!'],bikeGap:['Mehr Abstand zum Radfahrer!','More space for the cyclist!'],wild:['Wild! Bremsen!','Deer! Brake!'],rescue:['Rettungsgasse bilden!','Form the emergency corridor!'],jamFast:['Stauende! Früher bremsen!','End of the jam! Brake earlier!'],noLights:['Licht einschalten!','Switch on your lights!'],dazzle:['Abblenden!','Dip your lights!'],mainTown:['Im Ort Abblendlicht!','Dipped beam in town!'],yield:['Vorfahrt beachten!','Give way!'],rvl:['Rechts vor links!','Right before left!'],oncoming:['Gegenverkehr hat Vorrang!','Oncoming traffic goes first!'],
   bike:['Achtung, Radfahrer!','Watch the cyclist!'],pedTurn:['Fußgänger haben Vorrang!','Pedestrians go first!'],zebra:['Zebrastreifen! Fußgänger durchlassen!','Zebra crossing! Let the pedestrian cross!'],
   stop:['Am Stoppschild ganz anhalten!','Stop completely at the stop sign!'],red:['Rot! Anhalten!','Red! Stop!'],arrow:['Beim Grünpfeil erst anhalten!','Stop first at the green arrow!'],
   amber:['Bei Gelb anhalten!','Stop on amber!'],speed:['Zu schnell! Tempo beachten.','Too fast! Watch the limit.'],speedBig:['Viel zu schnell!','Far too fast!'],
@@ -95,12 +95,12 @@ let ctx=null;
 VFE.on('brief',e=>{stopAll();ctx=e});
 VFE.on('leave',()=>stopAll());
 VFE.on('start',e=>{ctx=e;const sc=e.sc,coach=CF.hints&&!e.exam;
-  if(e.kind==='road'){say(ROAD[0]);if(coach)say(HINT.turn);return}
+  if(e.kind==='road'){const t=sc&&sc.id!=='long'&&sc.tasks?sc.tasks[0]:null;say(t&&t[2]?[t[2],t[1]]:ROAD[0]);if(coach&&!t)say(HINT.turn);return}
   if(e.kind==='park'){say(PARK[e.id]||['Bitte beginnen Sie mit der Grundfahraufgabe.','Please start the manoeuvre.']);if(coach)say(['Vor dem Rückwärtsfahren: Rundumblick!','Before reversing, look all around!']);return}
   say(SCN[e.id]||TURN[sc.turn]||TURN.straight);
   if(coach){if(HINT[e.id])say(HINT[e.id]);if((sc.turn==='left'||sc.turn==='right')&&!['bike','rped'].includes(e.id))say(HINT.turn)}});
-VFE.on('task',e=>{if(ROAD[e.k])say(ROAD[e.k])});
-VFE.on('cue',e=>{if(e.k==='ebrake')say(['Stopp! Gefahrbremsung!','Stop! Emergency stop!'],3)});
+VFE.on('task',e=>{if(e.de)say([e.de,e.text]);else if(ROAD[e.k])say(ROAD[e.k])});
+VFE.on('cue',e=>{if(e.k==='ebrake')say(['Stopp! Gefahrbremsung!','Stop! Emergency stop!'],3);if(e.k==='amb')say(['Achtung, Rettungswagen! Gasse freihalten.','Ambulance! Keep the corridor clear.'],3)});
 VFE.on('fault',e=>{if(e.exam)return;say(FAULT[e.code]||['Achtung!','Careful!'],2)});
 VFE.on('end',e=>{if(!e.pass)say(['Das üben wir noch einmal.',"Let's practise that again."]);else if(e.stars===3)say(['Sehr gut, fehlerfrei!','Very good, no faults!']);else say(['Gut gemacht.','Well done.'])});
 VFE.on('exam',e=>say(e.pass?['Herzlichen Glückwunsch, Sie haben bestanden.','Congratulations, you passed.']:['Leider nicht bestanden.','Unfortunately, you did not pass.']));
