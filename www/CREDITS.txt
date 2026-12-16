@@ -15,5 +15,6 @@ is original procedural code and canvas drawing written for this project.
 
 App build additions:
   lib/three.min.js - three.js r128 (MIT licence), bundled for offline use.
-  fonts/ - Barlow and Barlow Semi Condensed by The Barlow Project Authors, and IBM Plex Sans by IBM Corp., SIL Open Font License 1.1 (fonts/OFL.txt, fonts/OFL-IBM-Plex.txt), via @fontsource.
+  fonts/ - Barlow and Barlow Semi Condensed by The Barlow Project Authors, and Overpass by The Overpass Project Authors, SIL Open Font License 1.1 (fonts/OFL.txt, fonts/OFL-Overpass.txt), via @fontsource.
+  hero.jpg - screenshot of this game's own 3D scene.
   App shell - Capacitor (MIT licence).
