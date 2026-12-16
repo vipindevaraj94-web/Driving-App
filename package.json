@@ -9,7 +9,8 @@
   "dependencies": {
     "@capacitor/android": "9.2.0",
     "@capacitor/core": "9.2.0",
-    "@capacitor/status-bar": "9.0.2"
+    "@capacitor/status-bar": "9.0.2",
+    "@capacitor/screen-orientation": "9.0.2"
   },
   "devDependencies": {
     "@capacitor/assets": "4.0.0",

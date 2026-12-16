@@ -38,10 +38,8 @@ jobs:
         continue-on-error: true
         run: npx capacitor-assets generate --android --assetPath resources
 
-      - name: Landscape, keep game running full screen
-        run: |
-          sed -i 's/<activity$/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
-          grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml
+      # No fixed orientation in the manifest: the app opens in portrait and the
+      # game turns the screen to landscape for driving (ScreenOrientation plugin).
 
       - name: Stamp version (the app compares it with the live site)
         run: echo "{\"sha\":\"${GITHUB_SHA}\"}" > www/version.json
