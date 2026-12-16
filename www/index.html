@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Vorfahrt driving trainer</title>
-<meta name="claude:search" content="A browser driving simulator for learning German road rules (StVO). You drive a learner car in 3D (chase or driver camera, with a top-down map) through junction scenarios such as right before left, stop signs, priority roads, traffic lights, zebra crossings, cyclists, the green arrow and roundabouts, and get a driving-test style debrief of every fault. Includes a road sign quiz and a rulebook. Similar to a Fahrschule theory and practice trainer.">
+<meta name="claude:search" content="A browser driving simulator for learning German road rules (StVO). You drive a learner car in 3D (chase or driver camera, with a top-down map) through junction scenarios such as right before left, stop signs, priority roads, traffic lights, zebra crossings, cyclists, the green arrow and roundabouts, and get a driving-test style debrief of every fault. Includes a theory trainer with practice questions by topic, picture and junction questions, flashcards, mock theory exams and learning games, plus a road sign quiz and a rulebook. Similar to a Fahrschule theory and practice trainer.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191d,#eef0f2);--mut:light-dark(#5a6169,#9ba3ab);--card:light-dark(#f2f2ef,#1b1f23);--line:light-dark(#dcdcd6,#2c3237);--blue:#0b4ea2;--band:light-dark(#0b4ea2,#08356e);--yel:#ffcc00;--red:#d42a1f;--grn:#1f8a4c}
@@ -147,7 +147,9 @@ body.touch .tcL{left:max(10px,env(safe-area-inset-left));flex-direction:column;a
 body.touch .tcR{right:max(10px,env(safe-area-inset-right))}
 body.touch .tcT{top:max(8px,env(safe-area-inset-top));bottom:auto;right:max(10px,env(safe-area-inset-right));background:rgba(255,255,255,.85);border-radius:12px;padding:2px 10px}
 body.touch .tcT .gauge{margin:0}body.touch .tcT #lim{width:44px;height:44px}body.touch .tcT .spd{font-size:34px}
-body.touch .tc button{background:rgba(255,255,255,.82);touch-action:none;min-height:54px}
+body.touch .tc button{background:rgba(255,255,255,.88);color:#111;border-color:rgba(0,0,0,.18);touch-action:none;min-height:54px;line-height:1.15}
+body.touch .tc .ind.on{background:#ff9f1a;color:#111}body.touch .tc .look.on{background:var(--blue);color:#fff}
+body.touch .tcT,body.touch .tcT .spd,body.touch .tc .pkw{color:#111}body.touch .tcT .gauge small{color:#444}
 body.touch .tc .ctl,body.touch .tc .pedals{margin:0}
 body.touch .tcR .pedals{display:flex;gap:10px}
 body.touch .tcR .pedals button{width:clamp(80px,13vw,120px);height:clamp(96px,30vh,150px);font-size:18px}
@@ -160,6 +162,27 @@ body.touch #drawer .list ol{grid-template-columns:minmax(0,1fr)}
 body.touch #drawer .dhead{display:flex;justify-content:space-between;align-items:center}
 body.touch #v-signs,body.touch #v-rules{padding:64px 12px 24px}
 @media(prefers-reduced-motion:reduce){body.touch #drawer{transition:none}}
+@media(orientation:portrait){body.touch .tcR{left:max(10px,env(safe-area-inset-left))}body.touch .tcR .pedals{width:100%}body.touch .tcR .pedals button{flex:1;width:auto;height:clamp(84px,13vh,120px);font-size:20px}
+ body.touch .tcL{width:auto;right:max(10px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + clamp(84px,13vh,120px) + 10px)}
+ body.touch .tc .ctl{grid-template-columns:1fr 1.3fr 1fr}body.touch .tc .ctl button{min-height:56px;font-size:16px}
+ body.touch .stage.fp #cv{height:auto;width:min(46vw,210px)}}
+body.touch #v-home{padding:64px 12px 24px}
+/* landing page */
+.hm-hero{background:var(--band);color:#fff;border-radius:18px;padding:22px 22px 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.hm-hero canvas{width:84px;height:84px}
+.hm-hero h2{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05}.hm-hero p{margin:4px 0 0;opacity:.9;max-width:60ch}
+.hm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.hm-c{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px;align-content:start;border:2px solid transparent;cursor:pointer}
+.hm-c:hover{border-color:var(--blue)}
+.hm-c .pic{display:flex;gap:10px;align-items:center;min-height:96px}.hm-c .pic canvas{width:84px;height:84px}.hm-c .pic canvas.wide{width:130px;height:130px;border-radius:12px}
+.hm-c h3{margin:0;font-size:30px;line-height:1.05}.hm-c .de{color:var(--mut);margin-top:-8px}
+.hm-c ul{margin:0;padding-left:18px}
+.hm-st{display:flex;gap:18px;flex-wrap:wrap}.hm-st div{font-size:14px;color:var(--mut)}.hm-st b{display:block;font:700 30px/1 "Barlow Semi Condensed",sans-serif;color:var(--ink)}
+.hm-c .btns{margin-top:0}.hm-c .go{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:700;font-size:18px}
+.hm-more{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hm-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px;counter-reset:st}
+.hm-path div{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--mut)}.hm-path b{display:block;color:var(--ink);font-size:16px}
+@media(max-width:700px){.hm-two{grid-template-columns:minmax(0,1fr)}.hm-path{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-hero{grid-template-columns:minmax(0,1fr)}.hm-hero canvas{display:none}}
 
 </style>
 </head>
@@ -167,13 +190,16 @@ body.touch #v-signs,body.touch #v-rules{padding:64px 12px 24px}
 <header class="top">
   <div class="brand"><canvas id="logo" width="80" height="80" aria-hidden="true"></canvas><div><h1>Vorfahrt</h1><p>German road rules, learned by driving</p></div></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-v="drive" aria-selected="true">Drive</button>
+    <button role="tab" data-v="home" aria-selected="true">Home</button>
+    <button role="tab" data-v="drive" aria-selected="false">Drive</button>
+    <button role="tab" data-v="theory" aria-selected="false">Theory</button>
     <button role="tab" data-v="signs" aria-selected="false">Sign trainer</button>
     <button role="tab" data-v="rules" aria-selected="false">Rulebook</button>
   </nav>
 </header>
 <main>
-<section id="v-drive" class="view drive">
+<section id="v-home" class="view" hidden><div id="hm"></div></section>
+<section id="v-drive" class="view drive" hidden>
   <aside class="list"><h2>Scenarios</h2><ol id="scen"></ol></aside>
   <div class="stage" id="stage">
     <canvas id="cv" width="800" height="800" aria-label="Top-down view of the junction"></canvas>
@@ -212,6 +238,8 @@ body.touch #v-signs,body.touch #v-rules{padding:64px 12px 24px}
   <div class="chips" id="chips"></div>
   <div class="cat" id="cat"></div>
 </section>
+
+<section id="v-theory" class="view" hidden><div id="th"></div></section>
 
 <section id="v-rules" class="view" hidden>
   <h2 style="font-size:36px;margin:6px 0 4px">Rulebook</h2>
@@ -658,7 +686,7 @@ function examStage(){state='done';const sc=S.sc;for(const c of S.faults)EX.log.p
 /* ---------- input ---------- */
 function setInd(d){if(!S||state!=='run')return;S.P.ind=S.P.ind===d?0:d;S.P.indT=S.t}
 function look(){if(S&&state==='run')S.P.look=S.t}
-const view=()=>location.hash.slice(1)||'drive';
+const view=()=>location.hash.slice(1)||'home';
 addEventListener('keydown',e=>{if(view()!=='drive'||!S)return;const c=e.code;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c))e.preventDefault();
   if(e.repeat&&!['ArrowUp','KeyW','ArrowDown','KeyS','Space'].includes(c))return;
@@ -1203,9 +1231,32 @@ const GEN=[
 function renderRules(){$('#rules').innerHTML=SC.map((s,i)=>`<div class="rc"><h3>${esc(s.title)}</h3><div class="de">${esc(s.de)}</div><ul>${s.lesson.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="ref">${esc(s.ref)}</div><div class="btns"><button data-p="${i}">Practise this</button></div></div>`).join('')+GEN.map(([t,d,l,r])=>`<div class="rc"><h3>${esc(t)}</h3><div class="de">${esc(d)}</div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="ref">${esc(r)}</div></div>`).join('')}
 $('#rules').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){location.hash='drive';load(+b.dataset.p)}});
 
+/* ---------- landing page ---------- */
+function renderHome(){const T=window.VFTheory?.stats?.()||{rd:0,m:0,n:0,due:0,mocks:0};
+  const all=[...SC.map(s=>s.id),...PK.map(s=>s.id),'long'],done=all.filter(id=>best[id]>0).length;
+  $('#hm').innerHTML=`<div class="hm-hero"><canvas id="hmlogo" width="168" height="168" aria-hidden="true"></canvas><div><h2>Your German driving licence trainer</h2><p>Class B. Learn the theory for the Theorieprüfung, then practise the rules by driving through real German traffic situations.</p></div></div>
+  <div class="hm-two">
+   <div class="hm-c" data-h="theory"><div class="pic"><canvas data-s="205" width="168" height="168"></canvas><canvas data-s="306" width="168" height="168"></canvas><canvas data-s="274-30" width="168" height="168"></canvas></div><h3>Theory</h3><div class="de">Theorieprüfung</div>
+    <ul><li>Practice questions by topic, with pictures</li><li>Flashcards, mock exams and learning games</li></ul>
+    <div class="hm-st"><div><b>${T.rd}%</b>exam ready</div><div><b>${T.m}/${T.n}</b>mastered</div><div><b>${T.due}</b>cards due</div></div>
+    <div class="btns"><button class="go" data-h="theory">Learn theory</button><button data-h="mock">Mock exam</button><button data-h="flash">Flashcards</button></div></div>
+   <div class="hm-c" data-h="drive"><div class="pic"><canvas class="wide" data-scene="1" width="260" height="260"></canvas></div><h3>Practical</h3><div class="de">Praktische Prüfung</div>
+    <ul><li>${SC.length} junction scenarios and ${PK.length} parking tasks</li><li>Long drive through town, country road and Autobahn</li></ul>
+    <div class="hm-st"><div><b>${done}/${all.length}</b>tasks passed</div><div><b>${best.exam==null?'–':best.exam?'Passed':'Not yet'}</b>driving test</div></div>
+    <div class="btns"><button class="go" data-h="drive">Start driving</button><button data-h="long">Long drive</button><button data-h="exam">Driving test</button></div></div>
+  </div>
+  <div class="hm-more"><button data-h="signs">Sign trainer</button><button data-h="rules">Rulebook</button><button data-h="wgo">Who goes first? game</button></div>
+  <div class="hm-path"><div><b>1 · Theory lessons</b>Fahrschule classes or online, plus this trainer</div><div><b>2 · Theory test</b>30 questions, max 10 error points</div><div><b>3 · Driving lessons</b>Including the special drives (Sonderfahrten)</div><div><b>4 · Practical test</b>About 55 minutes with an examiner</div></div>`;
+  $('#hm').querySelectorAll('canvas[data-s]').forEach(c=>paintSign(c,c.dataset.s));const lg=$('#hmlogo');if(lg)paintSign(lg,'306');
+  const sc=$('#hm canvas[data-scene]');if(sc&&window.VFTheory?._?.paint)window.VFTheory._.paint(sc,'scene:{"v":[["A","S","l","you"],["B","N","s"],["C","E","r"]],"sg":{"S":"205","N":"205","E":"306","W":"306"}}')}
+$('#hm').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;
+  if(['theory','signs','rules','drive'].includes(h)){location.hash=h;return}
+  if(['mock','flash','wgo'].includes(h)){location.hash='theory';setTimeout(()=>window.VFTheory?.open(h));return}
+  if(h==='long'||h==='exam'){location.hash='drive';setTimeout(()=>document.querySelector(`#scen button[data-x="${h}"]`)?.click())}});
+
 /* ---------- views ---------- */
-function route(){const v=['drive','signs','rules'].includes(view())?view():'drive';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='drive'&&S)hudStatic()}
+function route(){const v=['home','drive','theory','signs','rules'].includes(view())?view():'home';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='theory')window.VFTheory?.show();if(v==='home')setTimeout(renderHome);if(v==='drive'&&S)hudStatic()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 addEventListener('hashchange',route);
 const lg=$('#logo').getContext('2d');sign(lg,'306',40,40,76);
@@ -1213,8 +1264,10 @@ fit();addEventListener('resize',fit);
 init3D();if(!R3)$('#seg').hidden=$('#gqw').hidden=true;else applyGfx(false);setView(ls.get('view','chase'));
 load(0);route();requestAnimationFrame(frame);
 document.fonts?.ready.then(()=>{if(S)hudStatic()});
-window.__pk={pkc:pkCorners,ov:overlap,step:parkStep,loadPark,S:()=>S,gearT,PK,setState:v=>{state=v},st:()=>state,look,setInd,Kb};window.__rs=dt=>roadStep(dt);window.__R3=()=>R3;window.__vf={laneChange,lcSafe,leaderOf,roadLimit,loadRoad,startExam,get EX(){return EX},L0,L1,L2,get S(){return S},load,Kb,step,get state(){return state},start,setInd,look,SC,threat,lightState,toPx,toK};
+window.VFT={sign,SIGNS,SG,esc,ls,home:renderHome};window.__pk={pkc:pkCorners,ov:overlap,step:parkStep,loadPark,S:()=>S,gearT,PK,setState:v=>{state=v},st:()=>state,look,setInd,Kb};window.__rs=dt=>roadStep(dt);window.__R3=()=>R3;window.__vf={laneChange,lcSafe,leaderOf,roadLimit,loadRoad,startExam,get EX(){return EX},L0,L1,L2,get S(){return S},load,Kb,step,get state(){return state},start,setInd,look,SC,threat,lightState,toPx,toK};
 }
 </script>
+<script src="theory-data.js"></script>
+<script src="theory.js"></script>
 </body>
 </html>
