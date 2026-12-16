@@ -107,7 +107,7 @@ VFE.on('exam',e=>say(e.pass?['Herzlichen Glückwunsch, Sie haben bestanden.','Co
 
 /* ---------- UI: setting in the driving panel, subtitles on the stage ---------- */
 const css=`
-.vcap{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:3;max-width:min(88%,620px);text-align:center;background:rgba(10,16,24,.74);color:#fff;border-radius:14px;padding:8px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.vcap{position:absolute;left:50%;bottom:76px;transform:translateX(-50%);z-index:3;max-width:min(88%,620px);text-align:center;background:rgba(10,16,24,.74);color:#fff;border-radius:var(--r);padding:8px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .vcap b{display:block;font-size:17px;line-height:1.3}.vcap span{display:block;font-size:13.5px;opacity:.78;font-weight:500;margin-top:2px}
 .vcap.f{background:rgba(160,24,18,.86)}
 .vcap[hidden]{display:none}
