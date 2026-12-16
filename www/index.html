@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Vorfahrt driving trainer</title>
-<meta name="claude:search" content="A browser driving simulator for learning German road rules (StVO). You drive a learner car in 3D (chase or driver camera, with a top-down map) through junction scenarios such as right before left, stop signs, priority roads, traffic lights, zebra crossings, cyclists, the green arrow and roundabouts, and get a driving-test style debrief of every fault. Includes a road sign quiz and a rulebook. Similar to a Fahrschule theory and practice trainer.">
+<meta name="claude:search" content="A browser driving simulator for learning German road rules (StVO). You drive a learner car in 3D (chase or driver camera, with a top-down map) through junction scenarios such as right before left, stop signs, priority roads, traffic lights, zebra crossings, cyclists, the green arrow and roundabouts, and get a driving-test style debrief of every fault. Includes a theory trainer with practice questions by topic, picture and junction questions, flashcards, mock theory exams and learning games, plus a road sign quiz and a rulebook. Similar to a Fahrschule theory and practice trainer.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15191d,#eef0f2);--mut:light-dark(#5a6169,#9ba3ab);--card:light-dark(#f2f2ef,#1b1f23);--line:light-dark(#dcdcd6,#2c3237);--blue:#0b4ea2;--band:light-dark(#0b4ea2,#08356e);--yel:#ffcc00;--red:#d42a1f;--grn:#1f8a4c}
@@ -168,6 +168,7 @@ body.touch #v-signs,body.touch #v-rules{padding:64px 12px 24px}
   <div class="brand"><canvas id="logo" width="80" height="80" aria-hidden="true"></canvas><div><h1>Vorfahrt</h1><p>German road rules, learned by driving</p></div></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-v="drive" aria-selected="true">Drive</button>
+    <button role="tab" data-v="theory" aria-selected="false">Theory</button>
     <button role="tab" data-v="signs" aria-selected="false">Sign trainer</button>
     <button role="tab" data-v="rules" aria-selected="false">Rulebook</button>
   </nav>
@@ -212,6 +213,8 @@ body.touch #v-signs,body.touch #v-rules{padding:64px 12px 24px}
   <div class="chips" id="chips"></div>
   <div class="cat" id="cat"></div>
 </section>
+
+<section id="v-theory" class="view" hidden><div id="th"></div></section>
 
 <section id="v-rules" class="view" hidden>
   <h2 style="font-size:36px;margin:6px 0 4px">Rulebook</h2>
@@ -1204,8 +1207,8 @@ function renderRules(){$('#rules').innerHTML=SC.map((s,i)=>`<div class="rc"><h3>
 $('#rules').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){location.hash='drive';load(+b.dataset.p)}});
 
 /* ---------- views ---------- */
-function route(){const v=['drive','signs','rules'].includes(view())?view():'drive';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='drive'&&S)hudStatic()}
+function route(){const v=['drive','theory','signs','rules'].includes(view())?view():'drive';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='theory')window.VFTheory?.show();if(v==='drive'&&S)hudStatic()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 addEventListener('hashchange',route);
 const lg=$('#logo').getContext('2d');sign(lg,'306',40,40,76);
@@ -1213,8 +1216,10 @@ fit();addEventListener('resize',fit);
 init3D();if(!R3)$('#seg').hidden=$('#gqw').hidden=true;else applyGfx(false);setView(ls.get('view','chase'));
 load(0);route();requestAnimationFrame(frame);
 document.fonts?.ready.then(()=>{if(S)hudStatic()});
-window.__pk={pkc:pkCorners,ov:overlap,step:parkStep,loadPark,S:()=>S,gearT,PK,setState:v=>{state=v},st:()=>state,look,setInd,Kb};window.__rs=dt=>roadStep(dt);window.__R3=()=>R3;window.__vf={laneChange,lcSafe,leaderOf,roadLimit,loadRoad,startExam,get EX(){return EX},L0,L1,L2,get S(){return S},load,Kb,step,get state(){return state},start,setInd,look,SC,threat,lightState,toPx,toK};
+window.VFT={sign,SIGNS,SG,esc,ls};window.__pk={pkc:pkCorners,ov:overlap,step:parkStep,loadPark,S:()=>S,gearT,PK,setState:v=>{state=v},st:()=>state,look,setInd,Kb};window.__rs=dt=>roadStep(dt);window.__R3=()=>R3;window.__vf={laneChange,lcSafe,leaderOf,roadLimit,loadRoad,startExam,get EX(){return EX},L0,L1,L2,get S(){return S},load,Kb,step,get state(){return state},start,setInd,look,SC,threat,lightState,toPx,toK};
 }
 </script>
+<script src="theory-data.js"></script>
+<script src="theory.js"></script>
 </body>
 </html>
