@@ -386,13 +386,15 @@ let WG=null,SD=null,SP=null,TF=null,MT=null,spT=0;
 /* ---------------- rendering ---------------- */
 let screen='home';
 const root=()=>$('#th');
-function nav(){const w=wrongList().length;const it=[['home','Overview'],['topics','Practice'],['flash','Flashcards'],['mock','Mock exam'],['acts','Activities'],['review',`Mistakes${w?`<span class="cnt">${w}</span>`:''}`]];
+function nav(){const w=wrongList().length;const it=[['home','Overview'],['topics','Practice'],['flash','Flashcards'],['mock','Mock exam'],['hazard','Hazard clips'],['acts','Activities'],['review',`Mistakes${w?`<span class="cnt">${w}</span>`:''}`]];
   const top={practice:'topics',exam:'mock',result:'mock',fcard:'flash',wgo:'acts',sd:'acts',sprint:'acts',tf:'acts',match:'acts'}[screen]||screen;
   return`<nav class="th-nav" aria-label="Theory sections">${it.map(([k,l])=>`<button data-go="${k}" aria-current="${top===k}">${l}</button>`).join('')}</nav>`}
 function render(s){if(s)screen=s;clearInterval(spT);const R=root();if(!R)return;let h='';
+  if(screen!=='hazard')window.VFHazard?.stop?.();
   const fn=VIEWS[screen]||VIEWS.home;h=fn();R.innerHTML=nav()+h;AFTER[screen]?.();}
-const AFTER={};
+const AFTER={hazard(){window.VFHazard?.mount($('#hz'))}};
 const VIEWS={
+hazard(){return'<div id="hz"></div>'},
 home(){const all=topicStats(),rd=readiness(),dueN=fcDue('all').length,wr=wrongList().length,last=S.mk.slice(-5).reverse();
   const tb=Object.entries(D.T).map(([k,[en,de]])=>{const s=topicStats(k);return`<div class="th-tbar"><div><button data-topic="${k}">${esc(en)}</button><div class="bar ok"><i style="width:${s.m/s.n*100}%"></i></div></div><span class="th-hint">${s.m}/${s.n}</span></div>`}).join('');
   return`<h2 class="th-h">Theory trainer</h2><p class="lead" style="margin:0 0 14px">Practise for the class B theory test (Theorieprüfung): 30 questions, 20 basic and 10 car-specific, worth 2 to 5 points each. You pass with at most 10 error points, and only one 5-point question may be wrong. The questions here are written for this app in the same style; use your Fahrschule app for the official catalogue too.</p>
@@ -550,7 +552,7 @@ document.addEventListener('keydown',e=>{if(location.hash.slice(1)!=='theory'||e.
 $('#th')?.addEventListener('click',e=>{const c=e.target.closest('#wgc');if(!c||!WG||WG.over)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*400;
   let best=null,bd=60;for(const v of WG.J.vs){const k=v.arm,L=v.kind==='truck'?64:v.kind==='bike'?26:44;const[px,py]=rotP(C0+22,C0+H+14+L/2,k);const dd=Math.hypot(px-x,py-y);if(dd<bd){bd=dd;best=v}}if(best)wgTap(best.lab)});
 
-window.VFTheory={show(){render()},open(k){if(k==='wgo')WG=null;render(k);window.scrollTo(0,0)},stats(){const a=topicStats();return{rd:readiness(),m:a.m,n:a.n,due:fcDue('all').length,mocks:S.mk.length}},_:{genJunction,solve,genPrioQ,genSignQ,genSDQ,POOL,ALLS,isRight,S,buildExam,conflict,waitsFor,paint}};
+window.VFTheory={show(){render()},open(k){if(k==='wgo')WG=null;render(k);window.scrollTo(0,0)},stats(){const a=topicStats();return{mockToday:S.mk.filter(m=>new Date(m.d).toISOString().slice(0,10)===today()).length,rd:readiness(),m:a.m,n:a.n,seen:a.seen,due:fcDue('all').length,mocks:S.mk.length,last3:S.mk.slice(-3).map(m=>!!m.pass),today:S.daily[today()]||0,daily:Object.assign({},S.daily),streak:S.day===today()?S.streak:0}},_:{genJunction,solve,genPrioQ,genSignQ,genSDQ,POOL,ALLS,isRight,S,buildExam,conflict,waitsFor,paint,xsign}};
 if(location.hash.slice(1)==='theory')render();
 if(['','home'].includes(location.hash.slice(1)))V.home&&V.home();
 })();
