@@ -1189,6 +1189,9 @@ if(TOUCH){document.body.classList.add('touch');
   $('#scen').addEventListener('click',e=>{if(e.target.closest('button'))D.classList.remove('open')});
   D.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v!=='drive')D.classList.remove('open');else open(false)}));
   try{window.Capacitor?.Plugins?.StatusBar?.hide?.()?.catch?.(()=>{})}catch(_){}
+  if(window.Capacitor?.Plugins?.ScreenOrientation){const ow=document.createElement('div');ow.className='seg';ow.id='orw';ow.style.margin='8px 0';ow.innerHTML='<span style="align-self:center;font-weight:600;margin-right:4px">Driving screen</span><button data-o="landscape">Landscape</button><button data-o="portrait">Portrait</button>';D.querySelector('nav.tabs').after(ow);
+    const mark=()=>ow.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===ls.get('driveOr','landscape')));mark();
+    ow.onclick=e=>{const b=e.target.closest('button[data-o]');if(!b)return;ls.set('driveOr',b.dataset.o);mark();orient()}}
   $('#psl').textContent='◀ Steer';$('#psr').textContent='Steer ▶';const pl=$('#pausel');pl.textContent='Paused · tap to continue';pl.style.cursor='pointer';pl.onclick=()=>{if(state==='pause')state='run'};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run'){state='pause';Kb.gas=Kb.brake=Kb.sl=Kb.sr=0}})}
 /* ---------- loop ---------- */
@@ -1231,6 +1234,10 @@ const GEN=[
 function renderRules(){$('#rules').innerHTML=SC.map((s,i)=>`<div class="rc"><h3>${esc(s.title)}</h3><div class="de">${esc(s.de)}</div><ul>${s.lesson.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><div class="ref">${esc(s.ref)}</div><div class="btns"><button data-p="${i}">Practise this</button></div></div>`).join('')+GEN.map(([t,d,l,r])=>`<div class="rc"><h3>${esc(t)}</h3><div class="de">${esc(d)}</div><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="ref">${esc(r)}</div></div>`).join('')}
 $('#rules').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){location.hash='drive';load(+b.dataset.p)}});
 
+/* ---------- screen orientation (Android app) ---------- */
+let lastOr='';
+function orient(){const SO=window.Capacitor?.Plugins?.ScreenOrientation;if(!SO)return;const o=view()==='drive'?ls.get('driveOr','landscape'):'portrait';if(o===lastOr)return;lastOr=o;try{SO.lock({orientation:o})?.catch?.(()=>{lastOr=''})}catch(_){lastOr=''}}
+
 /* ---------- landing page ---------- */
 function renderHome(){const T=window.VFTheory?.stats?.()||{rd:0,m:0,n:0,due:0,mocks:0};
   const all=[...SC.map(s=>s.id),...PK.map(s=>s.id),'long'],done=all.filter(id=>best[id]>0).length;
@@ -1256,7 +1263,7 @@ $('#hm').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b
 
 /* ---------- views ---------- */
 function route(){const v=['home','drive','theory','signs','rules'].includes(view())?view():'home';document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
-  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='theory')window.VFTheory?.show();if(v==='home')setTimeout(renderHome);if(v==='drive'&&S)hudStatic()}
+  if(v==='signs'){if(!q)newQ();else paintSign($('#qsign'),q.s.id);qstat();renderCat()}if(v==='rules')renderRules();if(v==='theory')window.VFTheory?.show();if(v==='home')setTimeout(renderHome);orient();if(v==='drive'&&S)hudStatic()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
 addEventListener('hashchange',route);
 const lg=$('#logo').getContext('2d');sign(lg,'306',40,40,76);
