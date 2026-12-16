@@ -10,6 +10,7 @@ let T, LM, BM, GQ, lin, cvs, specks, nrm, leafGeo; /* injected by the main scrip
 VFC.use = o => { ({ T, LM, BM, GQ, lin, cvs, specks, nrm, leafGeo } = o); };
 const rng = seed => { let s = (seed >>> 0) % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 VFC.rng = rng;
+VFC.rec = null; /* when an array, buildings/trees/lawns/hedges are logged here for the 2D map */
 const FONT = '"Barlow Semi Condensed","Inter",Arial,sans-serif';
 
 /* ---------------- textures (made once, kept across scenes) ---------------- */
@@ -371,6 +372,10 @@ const STY = {
 const ROOFC = ['#b4533c', '#a24a34', '#c0603f', '#4c4f55', '#5a4038', '#8f4433'];
 VFC.building = function (K, F, w, d, o, R) {
   const s = STY[o.style], st = o.style, col = o.col, fh = s.fh, G = s.g, fl = o.floors, H = G + fl * fh, L = F.p, N = F.n;
+  if (VFC.rec) { const q = (a, b) => { const v = L(a, 0, b); return [v[0], v[2]]; };
+    VFC.rec.push(o.roof === 'flat' ? { k: 'b', c: o.roofCol, flat: 1, p: [q(0, 0), q(w, 0), q(w, d), q(0, d)] }
+      : o.roof === 'gableF' ? { k: 'b', c: o.roofCol, p: [q(-.3, -.45), q(w / 2, -.45), q(w / 2, d + .45), q(-.3, d + .45)], p2: [q(w / 2, -.45), q(w + .3, -.45), q(w + .3, d + .45), q(w / 2, d + .45)] }
+      : { k: 'b', c: o.roofCol, p: [q(-.25, -.5), q(w + .25, -.5), q(w + .25, d / 2), q(-.25, d / 2)], p2: [q(-.25, d / 2), q(w + .25, d / 2), q(w + .25, d + .5), q(-.25, d + .5)] }); }
   const bays = Math.max(1, Math.round(w / s.bay)), uB = bays / 2;
   /* front */
   if (st === 'fach') K.quad('fach', L(0, 0, 0), L(w, 0, 0), L(w, H, 0), L(0, H, 0), [0, 0, uB, fl / 2], N(0, 0, -1), col);
@@ -485,6 +490,7 @@ const G = {}; /* cached primitive geometries */
 const geo = (k, f) => G[k] || (G[k] = f());
 VFC.tree = function (K, x, z, s, R, y0, kind, lo) {
   y0 = y0 || 0; s = s || 1;
+  if (VFC.rec) VFC.rec.push({ k: 't', x, z, r: (kind === 'fir' ? 1.6 : 1.55) * s, fir: kind === 'fir' });
   if (kind === 'fir') {
     K.geo('bark', geo('fTr', () => new T.CylinderGeometry(.12, .2, 2, 6)), at(x, y0 + 1 * s, z, 0, s, s, s), '#4a3626');
     for (let i = 0; i < 3; i++) K.geo('leaf', geo('fCone', () => new T.ConeGeometry(1.7, 3.4, 8)), at(x, y0 + (2.6 + i * 1.7) * s, z, R() * 3, s * (1 - i * .22), s, s * (1 - i * .22)), ['#2f4a2c', '#2a4429', '#35512f'][i]);
@@ -551,6 +557,7 @@ VFC.busStop = function (K, x, z, ux, uz, ix, iz, y0) { /* sign at the kerb, shel
   K.box('wood', F, .8, 3.2, .45, .5, 1.0, 1.4, '#8a5a36', 1);
 };
 VFC.hedge = function (K, x0, z0, x1, z1, h, wdt, y0) {
+  if (VFC.rec) VFC.rec.push({ k: 'h', a: [x0, z0], b: [x1, z1], w: wdt || .7 });
   const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l; const F = frame(x0, z0, ux, uz, -uz, ux, y0 || 0);
   K.box('hedge', F, 0, l, 0, h || 1, -(wdt || .7) / 2, (wdt || .7) / 2, '#ffffff', 1.6);
 };
@@ -579,6 +586,7 @@ VFC.church = function (K, x, z, ux, uz, ix, iz, R) {
   /* tower */
   const T2 = frame(x + ux * 2.5 - ix * 6, z + uz * 2.5 - iz * 6, ux, uz, ix, iz, 0);
   K.box('plain', T2, 0, 5, 0, 22, 0, 5, '#efe7d6', 3);
+  if (VFC.rec) { const q = (a, b) => { const v = T2.p(a, 0, b); return [v[0], v[2]]; }; VFC.rec.push({ k: 'b', c: '#3f6f5e', flat: 1, p: [q(0, 0), q(5, 0), q(5, 5), q(0, 5)] }); }
   K.box('stone', T2, -.2, 5.2, 22, 22.4, -.2, 5.2, '#d8d0bf', 4);
   const L = T2.p, N = T2.n, top = 22.4, sp = 13, c = L(2.5, top + sp, 2.5);
   const P = [L(-.1, top, -.1), L(5.1, top, -.1), L(5.1, top, 5.1), L(-.1, top, 5.1)];
@@ -590,6 +598,7 @@ VFC.church = function (K, x, z, ux, uz, ix, iz, R) {
 /* ---------------- ground ---------------- */
 /* raised paved area from a polygon (world x,z points), kerb faces in granite */
 VFC.slab = function (K, pts, h, top, holes) {
+  if (VFC.rec && top === 'lawn') VFC.rec.push({ k: 'g', p: pts.map(p => [p[0], p[1]]) });
   const sh = new T.Shape(pts.map(p => new T.Vector2(p[0], -p[1])));
   for (const hp of holes || []) sh.holes.push(new T.Path(hp.map(p => new T.Vector2(p[0], -p[1]))));
   const g = new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 12 });
