@@ -541,6 +541,7 @@ document.addEventListener('keydown',e=>{if(location.hash.slice(1)!=='theory'||e.
 $('#th')?.addEventListener('click',e=>{const c=e.target.closest('#wgc');if(!c||!WG||WG.over)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*400,y=(e.clientY-r.top)/r.height*400;
   let best=null,bd=60;for(const v of WG.J.vs){const k=v.arm,L=v.kind==='truck'?64:v.kind==='bike'?26:44;const[px,py]=rotP(C0+22,C0+H+14+L/2,k);const dd=Math.hypot(px-x,py-y);if(dd<bd){bd=dd;best=v}}if(best)wgTap(best.lab)});
 
-window.VFTheory={show(){render()},_:{genJunction,solve,genPrioQ,genSignQ,genSDQ,POOL,ALLS,isRight,S,buildExam,conflict,waitsFor,paint}};
+window.VFTheory={show(){render()},open(k){if(k==='wgo')WG=null;render(k);window.scrollTo(0,0)},stats(){const a=topicStats();return{rd:readiness(),m:a.m,n:a.n,due:fcDue('all').length,mocks:S.mk.length}},_:{genJunction,solve,genPrioQ,genSignQ,genSDQ,POOL,ALLS,isRight,S,buildExam,conflict,waitsFor,paint}};
 if(location.hash.slice(1)==='theory')render();
+if(['','home'].includes(location.hash.slice(1)))V.home&&V.home();
 })();
