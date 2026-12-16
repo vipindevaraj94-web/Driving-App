@@ -63,7 +63,17 @@ function voice(lang){const L=lang.toLowerCase(),pre=L.slice(0,2);const vs=voices
   return vs.find(v=>v.lang.toLowerCase().replace('_','-')===L&&/premium|enhanced|natural|neural|google/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().replace('_','-')===L)||vs[0]||null}
 const canSpeak=()=>!!(TTS||SS);
 function say1(text,lang){return new Promise(res=>{if(TTS){TTS.speak({text,lang,rate:1,pitch:1,volume:1,category:'playback'}).then(res,res);return}
-  if(!SS){res();return}const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voice(lang);if(v)u.voice=v;u.rate=lang.startsWith('de')?.98:1;let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=u.onerror=fin;setTimeout(fin,9000);SS.speak(u)})}
+  if(!SS){res();return}if(!voices.length)loadV();const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voice(lang);if(v)u.voice=v;u.rate=lang.startsWith('de')?.98:1;u.volume=1;let done=false;const fin=()=>{if(!done){done=true;res()}};
+  u.onstart=()=>{heard=Date.now()};u.onend=fin;u.onerror=e=>{lastErr=e&&e.error||'error';fin()};setTimeout(fin,9000);try{SS.resume?.()}catch(_){}SS.speak(u)})}
+let heard=0,lastErr='',unlocked=false;
+/* iOS and some browsers only allow speech that starts from a tap: speak a silent sound on the first touch */
+function unlock(){if(unlocked||!SS||TTS)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u)}catch(_){}}
+addEventListener('pointerdown',unlock,{capture:true});addEventListener('keydown',unlock,{capture:true});
+function testVoice(){unlock();stopAll();const t0=Date.now();heard=0;lastErr='';
+  if(!canSpeak()){cap({de:'Keine Sprachausgabe verfügbar.',en:'This browser has no speech output. Subtitles still work.',prio:2});return}
+  CF.lang==='off'&&(CF.lang='de+en',save(),markUI&&markUI());say(['Hallo! Ich bin Ihr Fahrlehrer. Können Sie mich hören?',"Hi! I'm your driving instructor. Can you hear me?"]);
+  setTimeout(()=>{if(heard>=t0||TTS)return;cap({de:'Keine Stimme gestartet'+(lastErr?' ('+lastErr+')':'')+'.',en:'No voice started. On iPhone, turn off the silent switch and raise the volume, then tap Test voice again.',prio:2})},3500)}
+let markUI=null;
 function hush(){try{TTS?TTS.stop():SS?.cancel()}catch(_){}}
 let Q=[],busy=false,gen=0;
 async function pump(){if(busy)return;busy=true;const my=gen;while(Q.length&&my===gen){const it=Q.shift();cap(it);
@@ -107,16 +117,17 @@ body.touch .vcap{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 64px)
 #vcw span{font-size:13px;color:var(--mut);padding:0 6px;display:flex;align-items:center;gap:6px;font-weight:600}
 #vcw span .ico{width:16px;height:16px}
 #vcw button{padding:6px 8px;font-size:13.5px}
+#vch button{min-height:36px;padding:4px 12px;font-size:13px}
 #vch{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:6px;font-weight:500}#vch input{width:16px;height:16px;accent-color:var(--blue)}
 `;
 const st0=document.createElement('style');st0.textContent=css;document.head.append(st0);
 const stage=$('#stage');if(stage&&!$('#vcap')){const c=document.createElement('div');c.id='vcap';c.className='vcap';c.hidden=true;c.setAttribute('aria-live','polite');stage.append(c)}
 const anchor=$('#gqw')||$('#seg');
 if(anchor){const w=document.createElement('div');w.className='seg';w.id='vcw';w.innerHTML='<span title="Fahrlehrer voice coach"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg>Voice</span>'+[['off','Off'],['de','DE'],['de+en','DE+EN'],['en','EN']].map(([v,l])=>`<button data-vl="${v}">${l}</button>`).join('');
-  const h=document.createElement('label');h.id='vch';h.innerHTML='<input type="checkbox" id="vchk"> Instructor tips before each task';
+  const h=document.createElement('div');h.id='vch';h.innerHTML='<label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" id="vchk"> Instructor tips</label><button id="vtest" type="button">▶ Test voice</button>';
   anchor.after(w);w.after(h);
-  const mark=()=>{w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vl===CF.lang));$('#vchk').checked=CF.hints;h.hidden=CF.lang==='off'};mark();
+  const mark=()=>{w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vl===CF.lang));$('#vchk').checked=CF.hints};mark();markUI=mark;$('#vtest').onclick=testVoice;
   w.onclick=e=>{const b=e.target.closest('button[data-vl]');if(!b)return;CF.lang=b.dataset.vl;save();mark();stopAll();if(CF.lang!=='off'){if(!canSpeak())cap({de:'Sprachausgabe ist auf diesem Gerät nicht verfügbar.',en:'Speech is not available on this device; subtitles only.',prio:1});else say(CF.lang==='en'?['Hallo! Ich bin Ihr Fahrlehrer.',"Hi! I'm your driving instructor."]:['Hallo! Ich bin Ihr Fahrlehrer. Los geht\'s.',"Hi! I'm your driving instructor. Let's go."])}};
   $('#vchk').onchange=e=>{CF.hints=e.target.checked;save()}}
-window.VFCoach={say,stopAll,CF,FAULT,_:{voice,get Q(){return Q}}};
+window.VFCoach={say,stopAll,testVoice,CF,FAULT,_:{voice,get Q(){return Q}}};
 })();
