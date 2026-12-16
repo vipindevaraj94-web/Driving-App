@@ -43,6 +43,9 @@ jobs:
           sed -i 's/<activity$/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           grep -n "screenOrientation" android/app/src/main/AndroidManifest.xml
 
+      - name: Stamp version (the app compares it with the live site)
+        run: echo "{\"sha\":\"${GITHUB_SHA}\"}" > www/version.json
+
       - name: Copy game into the app
         run: npx cap sync android
 
